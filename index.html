@@ -1234,6 +1234,14 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .wc-line:hover{background:rgba(60,91,211,.08)}
 .wc-back{font-size:14px; color:#5A5A5A; text-decoration:none; border-bottom:1px solid currentColor}
 .wp-group.wcontact{padding-bottom:60px}
+.br-ad{position:relative}
+.br-arrow{position:absolute; right:-24px; top:50%; transform:translateY(-50%); z-index:2; height:48px; min-width:48px; padding:0 14px 0 14px; border-radius:999px; border:0; background:var(--royal); color:#FFFFFF; cursor:pointer; display:inline-flex; align-items:center; gap:4px; font:inherit; font-size:14px; box-shadow:0 12px 26px -12px rgba(37,73,194,.8); transition:transform .25s ease, background-color .25s ease}
+.br-arrow span{max-width:0; overflow:hidden; white-space:nowrap; transition:max-width .3s ease}
+.br-arrow svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.br-arrow:hover{background:#1D3A9E}
+.br-arrow:hover span,.br-arrow:focus-visible span{max-width:4em; margin-left:4px}
+@media (prefers-reduced-motion: no-preference){.br-arrow svg{animation:arrNudge 1.8s ease-in-out infinite}@keyframes arrNudge{0%,60%,100%{transform:none}30%{transform:translateX(4px)}}}
+@media (max-width:860px){.br-arrow{position:static; transform:none; grid-column:1 / -1; justify-self:end; margin-top:6px}.br-arrow span{max-width:4em; margin-left:4px}}
 .contact{background:var(--wash)}
 .contact .sec{border-top:0}
 .mail{font-family:var(--latin); font-weight:300; font-size:clamp(26px,4.2vw,48px); letter-spacing:.02em; text-decoration:none; border-bottom:1px solid var(--ink); word-break:break-all}
@@ -1940,6 +1948,8 @@ footer{max-width:1200px; margin:0 auto; padding:28px 32px; font-size:13px; color
   function step(d){ var l=list(), k=l.indexOf(cur); show(l[(k+d+l.length)%l.length]); }
   function setCat(c){ if(busy) return; cat=c; cats.forEach(function(b){ var on=b.dataset.cat===c; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); show(list()[0]); mark(cur); }
   window.galeSetCat=setCat; window.galeCat=function(){return cat;};
+  function nextBrand(){ var l=list(), k=l.indexOf(cur); if(k===l.length-1) setCat(cat==='ad'?'soc':'ad'); else show(l[k+1]); }
+  secs.forEach(function(sec){ var box=sec.querySelector('.br-ad'); if(!box) return; var b=document.createElement('button'); b.type='button'; b.className='br-arrow'; b.setAttribute('aria-label','看下一個品牌'); b.innerHTML='<span>下一個</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>'; b.addEventListener('click',nextBrand); box.appendChild(b); });
   cats.forEach(function(b){ b.addEventListener('click',function(){ setCat(b.dataset.cat); }); });
   chips.forEach(function(c,i){ c.addEventListener('click',function(){ show(i); }); });
   document.getElementById('brPrev').addEventListener('click',function(){ step(-1); });
