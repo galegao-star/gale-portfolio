@@ -1236,13 +1236,13 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .wc-back{font-size:14px; color:#5A5A5A; text-decoration:none; border-bottom:1px solid currentColor}
 .wp-group.wcontact{padding-bottom:60px}
 .br-ad{position:relative}
-.br-arrow{position:absolute; right:-24px; top:50%; transform:translateY(-50%); z-index:2; height:48px; min-width:48px; padding:0 14px 0 14px; border-radius:999px; border:0; background:var(--royal); color:#FFFFFF; cursor:pointer; display:inline-flex; align-items:center; gap:4px; font:inherit; font-size:14px; box-shadow:0 12px 26px -12px rgba(37,73,194,.8); transition:transform .25s ease, background-color .25s ease}
-.br-arrow span{max-width:0; overflow:hidden; white-space:nowrap; transition:max-width .3s ease}
-.br-arrow svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
-.br-arrow:hover{background:#1D3A9E}
-.br-arrow:hover span,.br-arrow:focus-visible span{max-width:4em; margin-left:4px}
-@media (prefers-reduced-motion: no-preference){.br-arrow svg{animation:arrNudge 1.8s ease-in-out infinite}@keyframes arrNudge{0%,60%,100%{transform:none}30%{transform:translateX(4px)}}}
-@media (max-width:860px){.br-arrow{position:static; transform:none; grid-column:1 / -1; justify-self:end; margin-top:6px}.br-arrow span{max-width:4em; margin-left:4px}}
+.br-ad{overflow:hidden}
+.br-curl{position:absolute; right:0; bottom:0; width:56px; height:56px; border:0; padding:0; cursor:pointer; z-index:2; background:linear-gradient(to top left, #CFCFD3 0 50%, transparent 50%); filter:drop-shadow(-3px -3px 5px rgba(0,0,0,.18)); transition:width .35s ease, height .35s ease}
+.br-curl::before{content:""; position:absolute; inset:0; clip-path:polygon(0 0, 100% 0, 0 100%); background:linear-gradient(to bottom right, #FFFFFF 0%, #ECEEF5 55%, #D7DCEE 100%); border-bottom-right-radius:6px}
+.br-curl::after{content:"›"; position:absolute; left:9px; top:4px; font-size:18px; line-height:1; color:var(--royal); opacity:.8}
+.br-curl:hover,.br-curl:focus-visible{width:72px; height:72px}
+@media (prefers-reduced-motion: no-preference){.brand.cur .br-curl{animation:curlHint 3.4s ease-in-out 1.2s infinite}@keyframes curlHint{0%,72%,100%{width:56px; height:56px}84%{width:70px; height:70px}}}
+.br-pager{user-select:none}
 .home-end{text-align:center; padding:56px 20px 64px; background:var(--paper)}
 .home-end p{margin:0 0 16px; color:#5A5A5A; font-size:15px}
 .end-btn{display:inline-flex; align-items:center; gap:10px; padding:15px 32px; border-radius:999px; background:var(--royal); color:#FFFFFF; text-decoration:none; font-size:16px; letter-spacing:.06em; box-shadow:0 14px 30px -16px rgba(37,73,194,.7); transition:background-color .25s ease, transform .25s ease}
@@ -1959,11 +1959,15 @@ footer{max-width:1200px; margin:0 auto; padding:28px 32px; font-size:13px; color
   function setCat(c){ if(busy) return; cat=c; cats.forEach(function(b){ var on=b.dataset.cat===c; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); show(list()[0]); mark(cur); }
   window.galeSetCat=setCat; window.galeCat=function(){return cat;};
   function nextBrand(){ var l=list(), k=l.indexOf(cur); if(k===l.length-1) setCat(cat==='ad'?'soc':'ad'); else show(l[k+1]); }
-  secs.forEach(function(sec){ var box=sec.querySelector('.br-ad'); if(!box) return; var b=document.createElement('button'); b.type='button'; b.className='br-arrow'; b.setAttribute('aria-label','看下一個品牌'); b.innerHTML='<span>下一個</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>'; b.addEventListener('click',nextBrand); box.appendChild(b); });
+  function prevBrand(){ var l=list(), k=l.indexOf(cur); if(k===0){ setCat(cat==='ad'?'soc':'ad'); var l2=list(); show(l2[l2.length-1]); } else show(l[k-1]); }
+  secs.forEach(function(sec){ var box=sec.querySelector('.br-ad'); if(!box) return; var b=document.createElement('button'); b.type='button'; b.className='br-curl'; b.setAttribute('aria-label','翻到下一頁'); b.title='翻到下一頁'; b.addEventListener('click',nextBrand); box.appendChild(b); });
+  var stage=document.querySelector('.br-stage'), sx=0, sy=0;
+  stage.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+  stage.addEventListener('touchend',function(e){ var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.4){ if(dx<0) nextBrand(); else prevBrand(); } },{passive:true});
   cats.forEach(function(b){ b.addEventListener('click',function(){ setCat(b.dataset.cat); }); });
   chips.forEach(function(c,i){ c.addEventListener('click',function(){ show(i); }); });
-  document.getElementById('brPrev').addEventListener('click',function(){ step(-1); });
-  document.getElementById('brNext').addEventListener('click',function(){ step(1); });
+  document.getElementById('brPrev').addEventListener('click',function(){ prevBrand(); });
+  document.getElementById('brNext').addEventListener('click',function(){ nextBrand(); });
   show(list()[0]);
 })();
 </script>
